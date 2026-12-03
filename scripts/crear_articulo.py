@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 Script to create new articles for Zola static site.
-Generates a filename with timestamp and random number, creates front matter,
-and opens the file in the default editor.
+Generates a slug with timestamp and random number, creates the article
+as <slug>/index.md (so Zola colocated assets work), and opens the file
+in the default editor.
 """
 
 import re
@@ -342,15 +343,18 @@ def main():
     filename = generate_filename()
     slug = filename[:-3]  # Remove .md extension
 
-    output_dir = Path(args.output_dir)
+    # Zola only handles colocated assets (images, etc.) for pages stored
+    # as <slug>/index.md, so each article lives in its own directory.
+    article_dir = Path(args.output_dir) / slug
     try:
-        output_dir.mkdir(exist_ok=True, parents=True)
+        article_dir.mkdir(exist_ok=True, parents=True)
     except (PermissionError, OSError) as e:
         print(
-            f"Error: No se pudo crear el directorio {output_dir}: {e}", file=sys.stderr
+            f"Error: No se pudo crear el directorio {article_dir}: {e}",
+            file=sys.stderr,
         )
         sys.exit(1)
-    filepath = output_dir / filename
+    filepath = article_dir / "index.md"
 
     # Check if file already exists (unlikely but possible)
     if filepath.exists():
