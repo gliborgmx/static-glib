@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">La transición poscuántica: el tiempo corre</title>
+  <desc id="desc">Un reloj de arena apoyado sobre un teclado. En la mitad superior, candados abiertos y cadenas rotas caen como arena; en la inferior, candados nuevos, más grandes y de formas geométricas de retícula, ya acumulados. Al fondo, a la izquierda, una terminal ejecuta un comando ssh; a la derecha, un calendario donde 2029 aparece tachado y encima se lee 2027.</desc>
+  <defs>
+    <!-- Candado viejo: abierto, roto -->
+    <g id="candado-viejo">
+      <path d="M16 24 V15 A10 10 0 0 1 36 15 V18" fill="none" stroke="#d9a441" stroke-width="4.5" stroke-linecap="round"/>
+      <rect x="8" y="24" width="32" height="20" rx="5" fill="#d0704a" stroke="#a34d2e" stroke-width="1.5"/>
+      <circle cx="24" cy="32" r="3" fill="#7a3a22"/>
+      <rect x="22.6" y="32.5" width="2.8" height="6" fill="#7a3a22"/>
+    </g>
+
+    <!-- Candado nuevo: cerrado, con retícula -->
+    <g id="candado-nuevo">
+      <path d="M17 28 V18 A11 11 0 0 1 39 18 V28" fill="none" stroke="#9fb4d8" stroke-width="5" stroke-linecap="round"/>
+      <rect x="10" y="28" width="38" height="30" rx="6" fill="#2fbf9b" stroke="#1d8f71" stroke-width="2"/>
+      <g stroke="#0d5c47" stroke-width="2">
+        <line x1="22.6" y1="29" x2="22.6" y2="57"/>
+        <line x1="35.3" y1="29" x2="35.3" y2="57"/>
+        <line x1="11" y1="38" x2="47" y2="38"/>
+        <line x1="11" y1="48" x2="47" y2="48"/>
+      </g>
+      <circle cx="29" cy="40.5" r="2.6" fill="#0d3a2e"/>
+      <rect x="27.9" y="41" width="2.2" height="5.4" fill="#0d3a2e"/>
+    </g>
+
+    <!-- Eslabón de cadena -->
+    <ellipse id="eslabon" cx="0" cy="0" rx="8" ry="5" fill="none" stroke="#c99a4b" stroke-width="3.2"/>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="1600" height="900" fill="#111a30"/>
+  <g transform="translate(0 42)">
+
+  <!-- Terminal (fondo, izquierda) -->
+  <g>
+    <rect x="100" y="110" width="430" height="310" rx="14" fill="#0e1626" stroke="#2e3d63" stroke-width="2"/>
+    <path d="M114 110 H416 A14 14 0 0 1 430 124 V148 H100 V124 A14 14 0 0 1 114 110 Z" fill="#182338"/>
+    <circle cx="128" cy="129" r="5.5" fill="#e0524d"/>
+    <circle cx="152" cy="129" r="5.5" fill="#e5b567"/>
+    <circle cx="176" cy="129" r="5.5" fill="#62c477"/>
+    <text x="126" y="195" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#6fe3a1">vjaquez@bajo:~$ ssh usuario@servidor</text>
+    <rect x="497" y="180" width="11" height="19" fill="#6fe3a1" opacity="0.9"/>
+    <text x="126" y="230" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#5a6d94">cifrando con X25519MLKEM768…</text>
+    <g stroke="#22304f" stroke-width="2">
+      <line x1="126" y1="262" x2="504" y2="262"/>
+      <line x1="126" y1="294" x2="430" y2="294"/>
+      <line x1="126" y1="326" x2="468" y2="326"/>
+      <line x1="126" y1="358" x2="380" y2="358"/>
+      <line x1="126" y1="390" x2="300" y2="390"/>
+    </g>
+  </g>
+
+  <!-- Calendario (fondo, derecha) -->
+  <g transform="rotate(2.5 1290 285)">
+    <rect x="1095" y="120" width="390" height="330" rx="14" fill="#edf1f7" stroke="#b9c6db" stroke-width="2"/>
+    <rect x="1170" y="110" width="16" height="20" rx="4" fill="#8fa3c8"/>
+    <rect x="1330" y="110" width="16" height="20" rx="4" fill="#8fa3c8"/>
+    <text x="1290" y="245" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="78" font-weight="700" fill="#24314f">2029</text>
+    <line x1="1150" y1="232" x2="1430" y2="206" stroke="#dd4f4a" stroke-width="9" stroke-linecap="round"/>
+    <text x="1245" y="200" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="58" font-weight="700" fill="#1f9d7a" transform="rotate(-5 1245 200)">2027</text>
+    <g fill="#94a5c0">
+      <rect x="1130" y="268" width="26" height="5" rx="2"/>
+      <rect x="1176" y="268" width="26" height="5" rx="2"/>
+      <rect x="1222" y="268" width="26" height="5" rx="2"/>
+      <rect x="1268" y="268" width="26" height="5" rx="2"/>
+      <rect x="1314" y="268" width="26" height="5" rx="2"/>
+      <rect x="1360" y="268" width="26" height="5" rx="2"/>
+      <rect x="1406" y="268" width="26" height="5" rx="2"/>
+    </g>
+    <g fill="#c3cedd">
+      <rect x="1130" y="286" width="26" height="26" rx="5"/>
+      <rect x="1176" y="286" width="26" height="26" rx="5"/>
+      <rect x="1222" y="286" width="26" height="26" rx="5"/>
+      <rect x="1268" y="286" width="26" height="26" rx="5"/>
+      <rect x="1314" y="286" width="26" height="26" rx="5"/>
+      <rect x="1360" y="286" width="26" height="26" rx="5"/>
+      <rect x="1406" y="286" width="26" height="26" rx="5"/>
+      <rect x="1130" y="326" width="26" height="26" rx="5"/>
+      <rect x="1176" y="326" width="26" height="26" rx="5"/>
+      <rect x="1222" y="326" width="26" height="26" rx="5"/>
+      <rect x="1268" y="326" width="26" height="26" rx="5"/>
+      <rect x="1314" y="326" width="26" height="26" rx="5" fill="#e05555"/>
+      <rect x="1360" y="326" width="26" height="26" rx="5"/>
+      <rect x="1406" y="326" width="26" height="26" rx="5"/>
+      <rect x="1130" y="366" width="26" height="26" rx="5"/>
+      <rect x="1176" y="366" width="26" height="26" rx="5"/>
+      <rect x="1222" y="366" width="26" height="26" rx="5"/>
+      <rect x="1268" y="366" width="26" height="26" rx="5"/>
+      <rect x="1314" y="366" width="26" height="26" rx="5"/>
+      <rect x="1360" y="366" width="26" height="26" rx="5"/>
+      <rect x="1406" y="366" width="26" height="26" rx="5"/>
+    </g>
+  </g>
+
+  <!-- Teclado -->
+  <g>
+    <ellipse cx="800" cy="706" rx="520" ry="16" fill="#000000" opacity="0.35"/>
+    <path d="M1280 652 C 1380 662, 1440 700, 1530 716" fill="none" stroke="#3a4a75" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+    <rect x="320" y="600" width="960" height="98" rx="16" fill="#222c4a" stroke="#3a4a75" stroke-width="2"/>
+    <g fill="#32406b" stroke="#46578c" stroke-width="1.5">
+      <rect x="352" y="614" width="46" height="30" rx="7"/>
+      <rect x="407" y="614" width="46" height="30" rx="7"/>
+      <rect x="462" y="614" width="46" height="30" rx="7"/>
+      <rect x="517" y="614" width="46" height="30" rx="7"/>
+      <rect x="572" y="614" width="46" height="30" rx="7"/>
+      <rect x="627" y="614" width="46" height="30" rx="7"/>
+      <rect x="682" y="614" width="46" height="30" rx="7"/>
+      <rect x="737" y="614" width="46" height="30" rx="7"/>
+      <rect x="792" y="614" width="46" height="30" rx="7"/>
+      <rect x="847" y="614" width="46" height="30" rx="7"/>
+      <rect x="902" y="614" width="46" height="30" rx="7"/>
+      <rect x="957" y="614" width="46" height="30" rx="7"/>
+      <rect x="1012" y="614" width="46" height="30" rx="7"/>
+      <rect x="1067" y="614" width="46" height="30" rx="7"/>
+      <rect x="1122" y="614" width="46" height="30" rx="7"/>
+      <rect x="1177" y="614" width="46" height="30" rx="7"/>
+      <rect x="352" y="652" width="46" height="30" rx="7"/>
+      <rect x="407" y="652" width="46" height="30" rx="7"/>
+      <rect x="462" y="652" width="46" height="30" rx="7"/>
+      <rect x="517" y="652" width="46" height="30" rx="7"/>
+      <rect x="572" y="652" width="46" height="30" rx="7"/>
+      <rect x="627" y="652" width="46" height="30" rx="7"/>
+      <rect x="682" y="652" width="46" height="30" rx="7"/>
+      <rect x="737" y="652" width="46" height="30" rx="7"/>
+      <rect x="792" y="652" width="240" height="30" rx="7"/>
+      <rect x="1052" y="652" width="46" height="30" rx="7"/>
+      <rect x="1107" y="652" width="46" height="30" rx="7"/>
+      <rect x="1162" y="652" width="46" height="30" rx="7"/>
+    </g>
+  </g>
+
+  <!-- Sombra del reloj de arena -->
+  <ellipse cx="800" cy="602" rx="270" ry="9" fill="#000000" opacity="0.3"/>
+
+  <!-- Reloj de arena -->
+  <g>
+    <!-- Vidrio -->
+    <path d="M646 174 C 646 268, 724 326, 790 371 C 795 375, 795 383, 790 387 C 724 432, 646 492, 646 574 L 954 574 C 954 492, 876 432, 810 387 C 815 383, 815 375, 810 371 C 876 326, 954 268, 954 174 Z" fill="#bcd7f7" fill-opacity="0.10" stroke="#9db8dd" stroke-opacity="0.5" stroke-width="2.5"/>
+    <path d="M676 196 C 672 258, 718 306, 762 342" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round"/>
+    <path d="M690 470 C 676 510, 672 540, 674 562" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="6" stroke-linecap="round"/>
+    <path d="M930 200 C 934 240, 920 280, 896 310" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Mitad superior: candados viejos y cadenas rotas -->
+    <g>
+      <use href="#candado-viejo" transform="translate(700 188) rotate(-14 24 32) scale(0.55)"/>
+      <use href="#candado-viejo" transform="translate(752 180) rotate(8 24 32) scale(0.55)"/>
+      <use href="#candado-viejo" transform="translate(826 184) rotate(-6 24 32) scale(0.55)"/>
+      <use href="#candado-viejo" transform="translate(884 192) rotate(16 24 32) scale(0.55)"/>
+      <use href="#eslabon" transform="translate(734 234) rotate(30)"/>
+      <use href="#eslabon" transform="translate(800 228) rotate(-20)"/>
+      <use href="#eslabon" transform="translate(864 236) rotate(40)"/>
+      <circle cx="720" cy="254" r="2.6" fill="#d0704a" opacity="0.85"/>
+      <circle cx="770" cy="260" r="2.2" fill="#c99a4b" opacity="0.85"/>
+      <circle cx="838" cy="256" r="2.6" fill="#d0704a" opacity="0.85"/>
+      <circle cx="890" cy="252" r="2.2" fill="#c99a4b" opacity="0.85"/>
+      <!-- Chorrito que cae por el cuello -->
+      <use href="#eslabon" transform="translate(800 288) rotate(80) scale(0.9)"/>
+      <use href="#candado-viejo" transform="translate(786 310) rotate(20 24 32) scale(0.45)"/>
+      <circle cx="792" cy="300" r="2.4" fill="#d0704a" opacity="0.85"/>
+      <circle cx="808" cy="324" r="2.2" fill="#c99a4b" opacity="0.85"/>
+      <use href="#eslabon" transform="translate(806 338) rotate(100) scale(0.85)"/>
+      <use href="#candado-viejo" transform="translate(812 350) rotate(-30 24 32) scale(0.4)"/>
+      <circle cx="796" cy="346" r="2.2" fill="#d0704a" opacity="0.85"/>
+      <circle cx="804" cy="364" r="2.4" fill="#c99a4b" opacity="0.85"/>
+      <circle cx="800" cy="380" r="2.4" fill="#d0704a" opacity="0.9"/>
+    </g>
+
+    <!-- Mitad inferior: candados nuevos acumulados -->
+    <g>
+      <use href="#candado-nuevo" transform="translate(710 510) rotate(-8 29 43) scale(0.8)"/>
+      <use href="#candado-nuevo" transform="translate(764 516) rotate(6 29 43) scale(0.8)"/>
+      <use href="#candado-nuevo" transform="translate(818 512) rotate(-5 29 43) scale(0.8)"/>
+      <use href="#candado-nuevo" transform="translate(868 508) rotate(10 29 43) scale(0.8)"/>
+      <use href="#candado-nuevo" transform="translate(738 528) rotate(4 29 43) scale(0.7)"/>
+      <use href="#candado-nuevo" transform="translate(794 528) rotate(-7 29 43) scale(0.7)"/>
+      <use href="#candado-nuevo" transform="translate(848 528) rotate(8 29 43) scale(0.7)"/>
+    </g>
+
+    <!-- Armazón -->
+    <rect x="560" y="148" width="480" height="26" rx="13" fill="#8ba3cc" stroke="#4a5f88" stroke-width="2"/>
+    <rect x="560" y="574" width="480" height="26" rx="13" fill="#8ba3cc" stroke="#4a5f88" stroke-width="2"/>
+    <rect x="576" y="153" width="448" height="6" rx="3" fill="#ffffff" opacity="0.25"/>
+    <rect x="576" y="579" width="448" height="6" rx="3" fill="#ffffff" opacity="0.25"/>
+  </g>
+
+  <!-- Detalle: un candado viejo y un eslabón sobre el teclado -->
+  <use href="#candado-viejo" transform="translate(388 584) rotate(-15 24 32) scale(0.6)"/>
+  <use href="#eslabon" transform="translate(1212 592) rotate(25)"/>
+  </g>
+</svg>
