@@ -5,11 +5,15 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   publicar:
     if: github.repository == 'gliborgmx/static-glib'
 
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     environment:
       name: despliegue
@@ -66,24 +70,28 @@ jobs:
 
   anunciar:
     needs: publicar
+    if: github.event_name == 'push'
 
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Extraer repositorio
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.before }}
+          fetch-depth: 0
 
-      - name: Listar commits
+      - name: Listar artículos nuevos
         id: archivos-md
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          git fetch origin main && git checkout main
-          echo 'added_files<<EOF' >> "$GITHUB_OUTPUT"
-          git diff --name-only --diff-filter=A ${BEFORE}..HEAD  -- 'content/***.md' >> "$GITHUB_OUTPUT"
-          echo 'EOF' >> "$GITHUB_OUTPUT"
+          # Sólo los commits de este push: si main avanzó, lo anuncia su propio flujo
+          {
+            echo 'added_files<<EOF'
+            git diff --name-only --diff-filter=A "${BEFORE}" "${GITHUB_SHA}" -- 'content/*.md'
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Configurar entorno
         uses: ./.github/actions/setup
@@ -98,5 +106,5 @@ jobs:
           ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
         run: |
           for ARCHIVO in ${ARCHIVOS_MD_NUEVOS}; do
-            uv run python scripts/mastodon.py $ARCHIVO
+            uv run python scripts/mastodon.py "$ARCHIVO"
           done
