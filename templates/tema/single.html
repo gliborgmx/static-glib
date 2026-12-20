@@ -14,7 +14,7 @@
         {{ year }}
     </h3>
     <details {%- if loop.index == 1 %} open{% endif %}>
-        <summary>Expandir ({{ pages | length }}):</summary>
+        <summary>{{ pages | length }} {% if pages | length == 1 %}texto{% else %}textos{% endif %}</summary>
         <ul role="list">
             {% for page in pages | sort(attribute="date") | reverse %}
             <li role="listitem">
@@ -23,7 +23,7 @@
                 </a>
                 <br/>
                 <time datetime="{{ page.date }}" itemprop="datePublished">
-                    {{ page.date | date(format="EEEE, d MMMM yyyy @ HH:mm ZZZZ", locale="es_MX") }}
+                    {{ page.date | date(format="d 'de' MMMM 'de' yyyy", locale="es_MX") }}
                 </time>
                 <address itemscope itemtype="http://schema.org/Person">
                     <a href="{{ get_taxonomy_url(kind="autor", name=page.taxonomies.autor[0], trailing_slash=false) }}">

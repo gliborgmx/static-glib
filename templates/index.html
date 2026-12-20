@@ -4,6 +4,7 @@
         <meta charset=utf-8  />
         <!-- Enable responsiveness on mobile devices-->
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#296e58" />
 
 {% if page %}
   {% if page.description %}
@@ -67,9 +68,9 @@
     </head>
 
     <body>
-        <div class="main__header">
+        <header class="main__header">
             <h1 title="{{ config.title }}">
-                <span class="title-full">{{ config.title }}</span><span class="title-short">GLiB</span>
+                <a rel="home" href="{{ config.base_url | safe }}"><span class="title-full">{{ config.title }}</span><span class="title-short">GLiB</span></a>
             </h1>
             <nav>
                 <ul>
@@ -111,17 +112,15 @@
                         </a>
                     </li>
   {% if config.generate_feed %}
-    {% for feed_filename in config.feed_filenames %}
                     <li>
-                        <a rel="alternate" type={% if feed_filename == "atom.xml" %}"application/atom+xml"{% else %}"application/rss+xml"{% endif %} title={% if feed_filename == "atom.xml" %}"Atom"{% else %}"RSS"{% endif %} href="{{ get_url(path=feed_filename) | safe }}">
-                            {% if feed_filename == "atom.xml" %}Atom{% else %}RSS{% endif %}
+                        <a rel="alternate" type="application/rss+xml" title="RSS" href="{{ get_url(path='rss.xml') | safe }}">
+                            RSS
                         </a>
                     </li>
-    {% endfor %}
   {% endif %}
                     <li>
-                        <div role="search" aria-label="Sitewide" class="caja-de-busqueda">
-                            <input type="search" id="busqueda" placeholder="búsqueda" />
+                        <div role="search" aria-label="Todo el sitio" class="caja-de-busqueda">
+                            <input type="search" id="busqueda" placeholder="Buscar" aria-label="Buscar en el sitio" />
                             <div class="resultados-busqueda">
                                 <div class="resultados-busqueda__items"></div>
                             </div>
@@ -129,9 +128,9 @@
                     </li>
                 </ul>
             </nav>
-        </div>
+        </header>
 
-        <main aria-label="Content">
+        <main aria-label="Contenido">
   {% block content %}
     {% for page in paginator.pages %}
             <article>
@@ -221,7 +220,7 @@
 
   {% block footer %}
         <footer class="main__footer" role="contentinfo">
-            <p xmlns:cc="http://creativecommons.org/ns#" >This work is licensed under <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">CC BY 4.0<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"></a></p>
+            <p>Contenido bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a>.</p>
             <p>Desarrollado con <a rel="external  noopener noreferrer nofollow" href="https://www.getzola.org/">Zola</a> y <a rel="external noopener noreferrer nofollow" href="https://picocss.com/">PicoCSS</a>.</p>
         </footer>
   {% endblock footer %}
