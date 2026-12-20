@@ -11,13 +11,13 @@
         {% if tema | length > 0 %}
           {% set tema_lower = tema[0] | lower %}
         <a rel="bookmark" href="{{ get_taxonomy_url(kind="tema", name=tema[0], trailing_slash=false) }}">
-            <img src="{{ get_url(path='/topics/' ~ tema_lower ~ '.png', trailing_slash=false) }}" title="{{ tema_lower }}" />
+            <img src="{{ get_url(path='/topics/' ~ tema_lower ~ '.png', trailing_slash=false) }}" alt="{{ tema[0] | capitalize }}" title="{{ tema_lower }}" />
         </a>
         {% endif %}
         <div>
             <p>
                 <time datetime="{{ page.date }}" itemprop="datePublished">
-                    {{ page.date | date(format="EEEE, d MMMM yyyy @ HH:mm ZZZZ", locale="es_MX") | capitalize }}
+                    {{ page.date | date(format="d 'de' MMMM 'de' yyyy", locale="es_MX") }}
                 </time>
             </p>
         {% if autor | length > 0 %}
@@ -28,7 +28,7 @@
             </address>
         {% endif %}
             <p>
-                <em>Tiempo de lectura aproximada: {{ page.reading_time }} min.</em>
+                <em>Tiempo de lectura aproximada: {{ page.reading_time }}&nbsp;min.</em>
             </p>
         </div>
     </div>
