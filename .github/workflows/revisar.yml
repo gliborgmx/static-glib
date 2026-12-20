@@ -4,9 +4,17 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: revisar-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   revisar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Extraer repositorio
@@ -25,46 +33,77 @@ jobs:
       - name: Revisar calidad de código Python
         run: |
           uv run ruff check scripts/
+          uv run ruff format --check scripts/
           uv run pylint scripts/
 
       - name: Obtener archivos markdown modificados
         id: archivos-md-modificados
-        uses: tj-actions/changed-files@v47
-        with:
-          files: |
-            content/**.md
-            content/**/**.md
+        run: |
+          # HEAD es la mezcla del pull request y HEAD^1 la punta de main
+          git diff --name-only --diff-filter=ACMR HEAD^1 HEAD -- 'content/*.md' > "$RUNNER_TEMP/archivos-md"
+          cat "$RUNNER_TEMP/archivos-md"
+          if [ -s "$RUNNER_TEMP/archivos-md" ]; then
+            echo 'hay_cambios=true' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Revisar que artículos no estén en borrador
-        if: steps.archivos-md-modificados.outputs.any_changed == 'true'
-        env:
-          ARCHIVOS_MD_CAMBIADOS: ${{ steps.archivos-md-modificados.outputs.all_changed_files }}
+        if: ${{ !cancelled() && steps.archivos-md-modificados.outputs.hay_cambios == 'true' }}
         run: |
           error=0
-          for archivo in ${ARCHIVOS_MD_CAMBIADOS}; do
-            if awk '/^\+\+\+$/{f=1; next} /^\+\+\+$/{f=0} f && /^draft\s*=\s*true/' "$archivo" | grep -q .; then
+          while read -r archivo; do
+            # Sólo se revisa el front matter, es decir, entre los dos primeros +++
+            if awk '/^\+\+\+[[:space:]]*$/ { if (++n == 2) exit; next }
+                    n == 1 && /^draft[[:space:]]*=[[:space:]]*true/ { borrador = 1; exit }
+                    END { exit !borrador }' "$archivo"; then
               echo "::error file=${archivo}::El artículo tiene 'draft = true', no debe estar en borrador"
               error=1
             fi
-          done
+          done < "$RUNNER_TEMP/archivos-md"
           exit $error
 
       - name: Revisar formato markdown
-        if: steps.archivos-md-modificados.outputs.any_changed == 'true'
-        env:
-          ARCHIVOS_MD_CAMBIADOS: ${{ steps.archivos-md-modificados.outputs.all_changed_files }}
+        if: ${{ !cancelled() && steps.archivos-md-modificados.outputs.hay_cambios == 'true' }}
         run: |
-          uv run pymarkdown scan $ARCHIVOS_MD_CAMBIADOS
+          mapfile -t archivos < "$RUNNER_TEMP/archivos-md"
+          uv run pymarkdown scan "${archivos[@]}"
 
       - name: Revisar ortografía
-        if: steps.archivos-md-modificados.outputs.any_changed == 'true'
-        env:
-          ARCHIVOS_MD_CAMBIADOS: ${{ steps.archivos-md-modificados.outputs.all_changed_files }}
+        if: ${{ !cancelled() && steps.archivos-md-modificados.outputs.hay_cambios == 'true' }}
         run: |
-          for ARCHIVO in ${ARCHIVOS_MD_CAMBIADOS}; do
-            uv run pyspelling -n ortografia -S $ARCHIVO
-          done
+          error=0
+          while read -r archivo; do
+            uv run pyspelling -n ortografia -S "$archivo" < /dev/null || error=1
+          done < "$RUNNER_TEMP/archivos-md"
+          exit $error
+
+      - name: Revisar enlaces internos
+        if: ${{ !cancelled() }}
+        run: |
+          ./zola check --skip-external-links
 
       - name: Construir sitio web
+        id: construir
+        if: ${{ !cancelled() }}
         run: |
-          LANG=es_MX.UTF-8 ./zola build
+          LANG=es_MX.UTF-8 ./zola build --base-url http://127.0.0.1:8000
+
+      - name: Guardar vista previa del sitio
+        if: ${{ !cancelled() && steps.construir.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vista-previa
+          path: public/
+          retention-days: 7
+
+      - name: Explicar cómo abrir la vista previa
+        if: ${{ !cancelled() && steps.construir.outcome == 'success' }}
+        run: |
+          {
+            echo '### Vista previa'
+            echo
+            echo 'Descarga el artefacto `vista-previa`, descomprímelo en un directorio y ejecuta ahí:'
+            echo
+            echo '    python3 -m http.server 8000'
+            echo
+            echo 'El sitio queda en <http://127.0.0.1:8000>.'
+          } >> "$GITHUB_STEP_SUMMARY"
