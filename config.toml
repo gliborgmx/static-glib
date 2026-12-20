@@ -19,7 +19,8 @@ compile_sass = true
 build_search_index = true
 
 [markdown.highlighting]
-theme = "solarized-light"
+light_theme = "solarized-light"
+dark_theme = "solarized-dark"
 
 [slugify]
 paths = "safe"
