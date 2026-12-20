@@ -2,7 +2,13 @@
     $enable-semantic-container: true,
     $enable-responsive-spacings: true,
     $enable-classes: false,
-    $theme-color: "azure",
+    $theme-color: "jade",
+    // Renglones de unos 80 caracteres en pantallas grandes
+    $breakpoints: (
+        lg: (breakpoint: 1024px, viewport: 900px, root-font-size: 112.5%),
+        xl: (breakpoint: 1280px, viewport: 920px, root-font-size: 118.75%),
+        xxl: (breakpoint: 1536px, viewport: 960px, root-font-size: 125%)
+    ),
     $modules: (
         "forms/input-color": false,
         "forms/input-date": false,
@@ -11,8 +17,7 @@
         "components/dropdown": false,
         "components/loading": false,
         "components/modal": false,
-        "components/progress": false,
-        "utilities/reduce-motion": false
+        "components/progress": false
     )
 );
 
@@ -20,9 +25,16 @@
 @use "settings" as *;
 
 .main__header {
+    padding-bottom: 0;
+
     h1 {
         text-align: center;
         margin: 0;
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
     }
 
     .title-full,
@@ -48,7 +60,7 @@
         content: url("/logo.svg");
         display: inline-block;
         margin-right: .2em;
-        width: 100px;
+        width: 80px;
         height: auto;
         vertical-align: middle;
     }
@@ -56,11 +68,30 @@
     nav {
         ul {
             flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
             margin: 0 auto;
-            li:not(:last-child) {
-                border-right: 2px solid var(--card-border-color);
-            }
             li {
+                padding-block: .5rem;
+
+                &:has([role="search"]) {
+                    @media (max-width: map.get(map.get($breakpoints, "sm"), "breakpoint")) {
+                        flex-basis: 100%;
+                    }
+                }
+
+                @media (max-width: map.get(map.get($breakpoints, "sm"), "breakpoint")) {
+                    padding-inline: .3rem;
+                }
+
+                a:has(svg),
+                a[href^="https://github.com"],
+                a[href^="https://floss.social"],
+                a[href$=".xml"] {
+                    display: block;
+                }
+
                 a:hover {
                     text-decoration: underline;
                 }
@@ -82,34 +113,33 @@
 
                 .caja-de-busqueda {
                     position: relative;
+                    margin: 0;
 
                     input {
-                        height: 2em;
-                        width: 2em;
-                        border-style: none;
-                        border: 0px;
-                        border-radius: 0px;
-                        outline: none;
-                        transition: all .5s ease-in-out;
-                    }
+                        height: 2.25em;
+                        width: 11em;
+                        margin: 0;
+                        border-radius: 5rem !important;
 
-                    input:focus {
-                        width: 15em;
-                        border-radius: 0px;
-                        background-color: transparent;
-                        border-bottom: 1px solid black;
-                        transition: all 500ms;
+                        @media (max-width: map.get(map.get($breakpoints, "sm"), "breakpoint")) {
+                            width: 100%;
+                        }
                     }
 
                     .resultados-busqueda {
                         display: none;
                         position: absolute;
-                        background: white;
+                        z-index: 10;
+                        top: calc(100% + .25rem);
+                        background: var(--pico-card-background-color);
+                        border: 1px solid var(--pico-form-element-border-color);
+                        border-radius: .25rem !important; // Pico impone 5rem en role="search"
                         padding: 1rem;
-                        box-shadow: 2px 2px 2px 0 rgba(0,0,0,.5);
+                        box-shadow: var(--pico-card-box-shadow);
                         max-height: 500px;
                         overflow: auto;
                         width: 20em;
+                        max-width: 90vw;
                         right: 0;
 
                         .resultados-busqueda__items {
@@ -117,9 +147,10 @@
                             margin-bottom: 1rem;
 
                             li {
+                                display: block;
                                 width: 100%;
                                 margin-top: 1rem;
-                                border-bottom: 1px solid #ccc;
+                                border-bottom: 1px solid var(--pico-muted-border-color);
                                 font-size: .9rem;
                                 a {
                                     font-size: 1.2rem;
@@ -172,6 +203,12 @@
 main {
     article {
         header {
+          h1 {
+            text-wrap: balance;
+            a:not(:hover, :focus-visible) {
+              text-decoration: none;
+            }
+          }
           div {
             display: flex;
             align-items: center;
@@ -202,6 +239,10 @@ main {
             }
           }
         }
+        table {
+            display: block;
+            overflow-x: auto;
+        }
         figure {
             iframe, img, video {
                 display: block;
@@ -209,7 +250,7 @@ main {
             }
             figcaption, p {
               font-size: 0.8125rem;
-              color: #424242;
+              color: var(--pico-muted-color);
               text-align: center;
               font-style: italic;
             }
@@ -278,7 +319,7 @@ main {
         content: "";
         display: inline-block;
         width: 100%;
-        border-bottom: 2px solid #888;
+        border-bottom: 2px solid var(--pico-muted-border-color);
     }
 }
 
@@ -300,9 +341,18 @@ main {
 /* grid */
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    place-items: center;
-    place-content: center;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--pico-spacing);
+    text-align: center;
+
+    figure {
+        margin: 0;
+
+        img {
+            height: 4rem;
+            object-fit: contain;
+        }
+    }
 }
 
 .text-centered {
