@@ -6,17 +6,17 @@ as <slug>/index.md (so Zola colocated assets work), and opens the file
 in the default editor.
 """
 
-import re
-import os
-import sys
-import datetime
-import random
-import subprocess
 import argparse
+import contextlib
+import datetime
 import getpass
-from pathlib import Path
+import os
+import random
+import re
+import subprocess
+import sys
 from dataclasses import dataclass
-from typing import Optional
+from pathlib import Path
 
 try:
     import dateutil.parser
@@ -63,17 +63,13 @@ def get_default_author():
     username = getpass.getuser()
     try:
         # Try to import pwd (not available on Windows)
-        import pwd  # pylint: disable=import-outside-toplevel
+        import pwd
 
         # Try to get GECOS field (full name)
         gecos = pwd.getpwnam(username).pw_gecos
-        if gecos and "," in gecos:
-            # GECOS often has comma-separated fields: full name,
-            # office, etc.
-            full_name = gecos.split(",")[0]
-        else:
-            full_name = gecos or username
-        return full_name
+        # GECOS often has comma-separated fields: full name, office, etc.
+        first_field = gecos.split(",")[0] if gecos and "," in gecos else gecos
+        return first_field or username
     except (KeyError, AttributeError, ImportError):
         return username
 
@@ -120,8 +116,8 @@ def get_rfc3339_date(date_str=None):
 
             # If no timezone info, assume UTC
             if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=datetime.timezone.utc)
-        except Exception as e:  # pylint: disable=broad-exception-caught
+                dt = dt.replace(tzinfo=datetime.UTC)
+        except Exception as e:
             print(
                 f"Couldn't parse '{date_str}': {e}. Using current time.",
                 file=sys.stderr,
@@ -140,8 +136,20 @@ class Metadata:
     draft: bool
     autor: str
     slug: str
-    extra_fields: Optional[dict] = None
+    extra_fields: dict | None = None
     tema: str = "articulos"
+
+
+def _format_extra_field(key: str, value) -> str:
+    """Format a single [extra] field as TOML."""
+    if isinstance(value, str):
+        return f'{key} = "{value}"\n'
+    if isinstance(value, bool):
+        return f"{key} = {str(value).lower()}\n"
+    if isinstance(value, (int, float)):
+        return f"{key} = {value}\n"
+    items = "".join(f'    "{item}",\n' for item in value)
+    return f"{key} = [\n{items}]\n"
 
 
 def create_front_matter(metadata: Metadata):
@@ -174,17 +182,7 @@ def create_front_matter(metadata: Metadata):
     if metadata.extra_fields:
         front_matter += "[extra]\n"
         for key, value in metadata.extra_fields.items():
-            if isinstance(value, str):
-                front_matter += f'{key} = "{value}"\n'
-            elif isinstance(value, bool):
-                front_matter += f"{key} = {str(value).lower()}\n"
-            elif isinstance(value, (int, float)):
-                front_matter += f"{key} = {value}\n"
-            elif isinstance(value, list):
-                front_matter += f"{key} = [\n"
-                for item in value:
-                    front_matter += f'    "{item}",\n'
-                front_matter += "]\n"
+            front_matter += _format_extra_field(key, value)
 
     front_matter += "+++\n\n"
     return front_matter
@@ -236,10 +234,8 @@ def is_git_repository():
 
 def update_repositories():
     """Update branches of all repositories"""
-    try:
+    with contextlib.suppress(subprocess.CalledProcessError):
         subprocess.run(["git", "remote", "update", "-p"], check=True)
-    except subprocess.CalledProcessError:
-        pass
 
 
 def run_git_operations(title, slug):
@@ -250,14 +246,12 @@ def run_git_operations(title, slug):
     update_repositories()
 
     # Stash any uncommitted changes
-    try:
+    with contextlib.suppress(subprocess.CalledProcessError):
         subprocess.run(
             ["git", "stash", "push", "-m", "Auto-stash by crear_articulo.py"],
             check=True,
             capture_output=True,
         )
-    except subprocess.CalledProcessError:
-        pass
 
     # Switch to main branch
     try:
@@ -287,10 +281,8 @@ def run_git_operations(title, slug):
             )
 
     # Apply stash if there was one
-    try:
+    with contextlib.suppress(subprocess.CalledProcessError):
         subprocess.run(["git", "stash", "pop"], check=True)
-    except subprocess.CalledProcessError:
-        pass
 
 
 def main():
@@ -382,7 +374,7 @@ def main():
         with open(filepath, "w", encoding="utf-8") as f:
             f.write(front_matter)
             f.write("\nComienza a escribir tu artículo desde aquí.\n")
-    except IOError as e:
+    except OSError as e:
         print(f"Error: No se pudo escribir el archivo {filepath}: {e}", file=sys.stderr)
         sys.exit(1)
 

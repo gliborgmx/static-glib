@@ -78,8 +78,8 @@ El sitio generado se guarda en el directorio `public/`.
 
 Los hooks de pre‑commit ya están configurados para ejecutarse automáticamente en
 cada commit. Incluyen corrección de espacios finales, finales de línea,
-ortografía, validación de Markdown y validación/formateo de código Python (ruff
-y pylint).
+ortografía, validación de Markdown y validación/formateo de código Python
+(ruff).
 
 #### Ortografía
 
@@ -96,11 +96,14 @@ uv run scripts/corregir_diccionario.py
 
 - **Linting:** `ruff check scripts/`
 - **Formateo:** `ruff format scripts/`
-- **Pylint:** `pylint scripts/`
 
-El código debe pasar tanto `ruff` como `pylint` sin errores. No hay archivos de
-configuración específicos; se usan los valores predeterminados de cada
-herramienta.
+El código debe pasar `ruff` sin errores. La selección de reglas está en la
+sección `[tool.ruff.lint]` de `pyproject.toml`.
+
+**No se deben cortocircuitar los errores de linting.** Es decir, no está
+permitido silenciarlos con comentarios `# noqa`, directivas de ignore en la
+configuración o umbrales relajados (por ejemplo, subir la complejidad máxima).
+Cada violación debe resolverse corrigiendo el código.
 
 Python puede estar en un entorno virtual manejado con
 [uv](https://docs.astral.sh/uv/guides/in), en el directorio `.venv/`.

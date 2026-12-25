@@ -16,7 +16,7 @@ repos:
         entry: python scripts/pyspelling_precommit.py
         language: python
         verbose: true
-        files: \.md$
+        files: ^content/.*\.md$
         additional_dependencies: ['pyspelling==2.12.1']
   - repo: https://github.com/jackdewinter/pymarkdown
     rev: v0.9.36
@@ -27,20 +27,10 @@ repos:
     hooks:
       - id: yamllint
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.10
+    rev: v0.17.8
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
         files: ^scripts/
       - id: ruff-format
         files: ^scripts/
-  - repo: local
-    hooks:
-      - id: pylint
-        name: pylint
-        entry: pylint
-        language: python
-        types: [python]
-        files: ^scripts/
-        args: [--rcfile=/dev/null]
-        additional_dependencies: [pylint, requests, python-dateutil, pyyaml]

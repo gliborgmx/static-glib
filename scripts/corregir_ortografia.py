@@ -23,7 +23,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-
 # --- Constantes ---
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -91,7 +90,7 @@ def extraer_front_matter_y_cuerpo(texto: str) -> tuple[str, str]:
     return "", texto
 
 
-def _construir_patrones_filtrado() -> list[tuple[re.Pattern, str]]:  # pylint: disable=unsubscriptable-object
+def _construir_patrones_filtrado() -> list[tuple[re.Pattern, str]]:
     """Construye los patrones de reemplazo para filtrar zonas ignorables.
 
     Returns:
@@ -180,9 +179,33 @@ def restaurar_zonas_ignorables(texto: str, placeholders: dict[str, str]) -> str:
     return resultado
 
 
-def ejecutar_aspell(  # pylint: disable=too-many-branches
-    texto: str, dict_path: Path
-) -> list[tuple[int, str, list[str]]]:
+def _parsear_salida_aspell(stdout: str) -> list[tuple[int, str, list[str]]]:
+    """Parsea la salida pipe de aspell y devuelve los errores encontrados.
+
+    Formato de cada error: (offset, palabra, sugerencias).
+    """
+    errores: list[tuple[int, str, list[str]]] = []
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line or line == "*" or line.startswith("@") or line.startswith("#"):
+            continue
+
+        # Formato pipe: "& palabra N offset: sugerencias"
+        if line.startswith("&"):
+            parts = line.split(" ", 4)
+            if len(parts) < 5:
+                continue
+            palabra = parts[1]
+            resto = parts[4]
+            offset_match = re.match(r"(\d+):", resto)
+            offset = int(offset_match.group(1)) if offset_match else 0
+            sugerencias_str = resto[resto.find(":") + 1 :] if ":" in resto else ""
+            sugerencias = [s.strip() for s in sugerencias_str.split(",") if s.strip()]
+            errores.append((offset, palabra, sugerencias))
+    return errores
+
+
+def ejecutar_aspell(texto: str, dict_path: Path) -> list[tuple[int, str, list[str]]]:
     """Ejecuta aspell en modo pipe y devuelve palabras mal escritas.
 
     Args:
@@ -233,36 +256,7 @@ def ejecutar_aspell(  # pylint: disable=too-many-branches
     if proc.returncode != 0 and proc.stderr:
         print(f"Advertencia aspell: {proc.stderr.strip()}", file=sys.stderr)
 
-    errores: list[tuple[int, str, list[str]]] = []
-    for line in proc.stdout.splitlines():
-        line = line.strip()
-        if not line or line == "*" or line.startswith("@") or line.startswith("#"):
-            continue
-
-        # Formato pipe: "& palabra N offset: sugerencias"
-        if line.startswith("&"):
-            parts = line.split(" ", 4)
-            if len(parts) < 5:
-                continue
-            palabra = parts[1]
-            resto = parts[4]
-            offset_match = re.match(r"(\d+):", resto)
-            offset = int(offset_match.group(1)) if offset_match else 0
-            sugerencias_str = resto[resto.find(":") + 1 :] if ":" in resto else ""
-            sugerencias = [s.strip() for s in sugerencias_str.split(",") if s.strip()]
-            errores.append((offset, palabra, sugerencias))
-        # Formato: "# palabra offset" (sin sugerencias)
-        elif line.startswith("#"):
-            parts = line.split(" ", 3)
-            if len(parts) >= 3:
-                palabra = parts[1]
-                try:
-                    offset = int(parts[2])
-                except ValueError:
-                    offset = 0
-                errores.append((offset, palabra, []))
-
-    return errores
+    return _parsear_salida_aspell(proc.stdout)
 
 
 def encontrar_contexto(lineas: list[str], palabra: str) -> tuple[int, str]:
@@ -449,7 +443,7 @@ class EstadoTexto:
     ignoradas: set[str]
 
 
-def _procesar_error(  # pylint: disable=too-many-return-statements
+def _procesar_error(
     palabra: str,
     sugerencias: list[str],
     estado: EstadoTexto,
@@ -606,7 +600,10 @@ Ejemplos:
         "--files-list",
         type=Path,
         default=DEFAULT_CHANGED_FILES,
-        help=f"Archivo con lista de .md a revisar (default: {DEFAULT_CHANGED_FILES.name})",
+        help=(
+            "Archivo con lista de .md a revisar "
+            f"(default: {DEFAULT_CHANGED_FILES.name})"
+        ),
     )
     parser.add_argument(
         "--dict",

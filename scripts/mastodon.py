@@ -2,12 +2,11 @@
 
 """Publish a Tooth given an MD file"""
 
-from typing import Optional
-
 import os
 import re
 import sys
 import uuid
+
 import requests
 
 MESSAGE = "¡Hemos publicado un nuevo texto!"
@@ -25,7 +24,7 @@ END_RE = re.compile(r"^(\+{3}|\.{3})(\s.*)?")
 ACCESS_TOKEN = os.getenv("ACCESS_TOKEN")
 
 
-def publish(meta: dict) -> bool:  # pylint: disable=too-many-return-statements
+def publish(meta: dict) -> bool:
     """HTTP post message to mastodon server with message to publish"""
     if not ACCESS_TOKEN:
         print("Error: ACCESS_TOKEN no configurado o vacío", file=sys.stderr)
@@ -74,10 +73,8 @@ def publish(meta: dict) -> bool:  # pylint: disable=too-many-return-statements
         print(f"Error: No se pudo conectar con Mastodon ({BASE_URL})", file=sys.stderr)
         return False
     except requests.exceptions.HTTPError as e:
-        print(
-            f"Error HTTP {response.status_code if 'response' in locals() else 'N/A'}: {e}",
-            file=sys.stderr,
-        )
+        status = response.status_code if "response" in locals() else "N/A"
+        print(f"Error HTTP {status}: {e}", file=sys.stderr)
         if "response" in locals() and response.text:
             print(f"Respuesta del servidor: {response.text}", file=sys.stderr)
         return False
@@ -86,57 +83,65 @@ def publish(meta: dict) -> bool:  # pylint: disable=too-many-return-statements
         return False
 
 
-def get_meta(fname: str) -> Optional[dict]:  # pylint: disable=too-many-return-statements
-    """Gets meta information of the post"""
+def _parse_meta_line(line: str) -> tuple[str, str] | None:
+    """Parse a front matter line into (key, value), or None if not metadata."""
+    match = META_RE.match(line)
+    if match is None:
+        return None
+    key = match.group("key").lower().strip()
+    value = match.group("value").strip()
+    # Remove surrounding double quotes if present
+    if value.startswith('"') and value.endswith('"'):
+        value = value[1:-1]
+    return key, value
+
+
+def _parse_front_matter(fn, fname: str) -> dict[str, list[str]] | None:
+    """Parse front matter from an open file into a metadata dict."""
+    try:
+        line = next(fn).strip()
+    except StopIteration:
+        print(f"Error: Archivo vacío: {fname}", file=sys.stderr)
+        return None
+
+    if not BEGIN_RE.match(line):
+        print(
+            f"Error: No se encontró front matter (+++) en {fname}",
+            file=sys.stderr,
+        )
+        return None
+
     meta: dict[str, list[str]] = {}
+    while True:
+        try:
+            line = next(fn).strip()
+        except StopIteration:
+            print(f"Error: Front matter sin cerrar en {fname}", file=sys.stderr)
+            return None
+
+        if END_RE.match(line):
+            return meta
+
+        parsed = _parse_meta_line(line)
+        if parsed is not None:
+            key, value = parsed
+            meta.setdefault(key, []).append(value)
+
+
+def get_meta(fname: str) -> dict | None:
+    """Gets meta information of the post"""
     try:
         with open(fname, encoding="utf-8") as fn:
-            try:
-                line = next(fn).strip()
-            except StopIteration:
-                print(f"Error: Archivo vacío: {fname}", file=sys.stderr)
-                return None
-
-            if not BEGIN_RE.match(line):
-                print(
-                    f"Error: No se encontró front matter (+++) en {fname}",
-                    file=sys.stderr,
-                )
-                return None
-
-            while True:
-                try:
-                    line = next(fn).strip()
-                except StopIteration:
-                    print(f"Error: Front matter sin cerrar en {fname}", file=sys.stderr)
-                    return None
-
-                if END_RE.match(line):
-                    return meta
-
-                m1 = META_RE.match(line)
-                if m1:
-                    key = m1.group("key").lower().strip()
-                    value = m1.group("value").strip()
-                    # Remove surrounding double quotes if present
-                    if value.startswith('"') and value.endswith('"'):
-                        value = value[1:-1]
-                    try:
-                        meta[key].append(value)
-                    except LookupError:
-                        meta[key] = [value]
+            return _parse_front_matter(fn, fname)
     except FileNotFoundError:
         print(f"Error: Archivo no encontrado: {fname}", file=sys.stderr)
         return None
     except PermissionError:
         print(f"Error: Permiso denegado para leer: {fname}", file=sys.stderr)
         return None
-    except IOError as e:
+    except OSError as e:
         print(f"Error de E/S al leer {fname}: {e}", file=sys.stderr)
         return None
-
-    print(f"No metadata encontrada en {fname}", file=sys.stderr)
-    return None
 
 
 def process(filename: str) -> int:
