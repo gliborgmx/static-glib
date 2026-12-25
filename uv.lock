@@ -179,6 +179,7 @@ name = "glib-tools"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "markdown" },
     { name = "pre-commit" },
     { name = "pymarkdownlnt" },
     { name = "pyspelling" },
@@ -189,6 +190,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "markdown" },
     { name = "pre-commit" },
     { name = "pymarkdownlnt" },
     { name = "pyspelling" },

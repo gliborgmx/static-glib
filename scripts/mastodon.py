@@ -2,16 +2,23 @@
 
 """Publish a Tooth given an MD file"""
 
+import html
 import os
 import re
 import sys
 import uuid
 
+import markdown
 import requests
 
 MESSAGE = "¡Hemos publicado un nuevo texto!"
 BASE_BLOG_URL = "https://glib.org.mx/"
 BASE_URL = "https://floss.social/api/v1/statuses"
+HASHTAGS = "#linux #bajio #mexico #gul"
+ELLIPSIS = "…"
+OG_DESCRIPTION_LENGTH = 190
+MAX_STATUS_LENGTH = 500
+MARKDOWN_EXTENSIONS = ["fenced_code", "tables"]
 
 URI = "urn:ietf:wg:oauth:2.0:oob"
 
@@ -20,11 +27,62 @@ META_RE = re.compile(
 )
 BEGIN_RE = re.compile(r"^\+{3}(\s.*)?")
 END_RE = re.compile(r"^(\+{3}|\.{3})(\s.*)?")
+HTML_TAGS_RE = re.compile(
+    r"<!--.*?-->"
+    r"|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*?)?/?>",
+    re.S,
+)
 
 ACCESS_TOKEN = os.getenv("ACCESS_TOKEN")
 
 
-def publish(meta: dict) -> bool:
+def _markdown_to_text(body: str) -> str:
+    """Turn Markdown into the plain text Zola renders for a page."""
+    rendered = markdown.markdown(body, extensions=MARKDOWN_EXTENSIONS)
+    text = HTML_TAGS_RE.sub("", rendered)
+    return text.replace("\n", "")
+
+
+def _og_description(meta: dict, body: str) -> str:
+    """Build the Open Graph description as templates/macros/og.html does."""
+    descriptions = meta.get("description")
+    description = descriptions[0] if descriptions and descriptions[0] else ""
+    if not description:
+        description = _markdown_to_text(body)
+        if len(description) > OG_DESCRIPTION_LENGTH:
+            description = description[:OG_DESCRIPTION_LENGTH] + ELLIPSIS
+    return html.unescape(description.strip())
+
+
+def _with_ellipsis(text: str, max_length: int | None = None) -> str:
+    """Ensure the text ends with an ellipsis, optionally bounding its length."""
+    text = text.rstrip()
+    if text.endswith("..."):
+        text = text[:-3]
+    elif text.endswith(ELLIPSIS):
+        text = text[:-1]
+    if max_length is not None:
+        text = text[: max_length - 1].rstrip()
+    return text + ELLIPSIS
+
+
+def _compose_status(meta: dict, body: str, title: str, slug: str) -> str:
+    """Compose the Mastodon status text."""
+    parts = [MESSAGE, title, f"{BASE_BLOG_URL}{slug}", HASHTAGS]
+    base = "\n\n".join(parts)
+    max_description_length = MAX_STATUS_LENGTH - len(base) - 2
+    if max_description_length <= 0:
+        return base
+
+    description = _og_description(meta, body)
+    if not description:
+        return base
+
+    parts.insert(2, _with_ellipsis(description, max_description_length))
+    return "\n\n".join(parts)
+
+
+def publish(meta: dict, body: str) -> bool:
     """HTTP post message to mastodon server with message to publish"""
     if not ACCESS_TOKEN:
         print("Error: ACCESS_TOKEN no configurado o vacío", file=sys.stderr)
@@ -52,7 +110,7 @@ def publish(meta: dict) -> bool:
         "Idempotency-Key": str(uuid.uuid4()),
     }
 
-    status = f"{MESSAGE}\n\n{title}\n\n{BASE_BLOG_URL}{slug}"
+    status = _compose_status(meta, body, title, slug)
 
     # https://docs.joinmastodon.org/methods/statuses/#form-data-parameters
     form_data: dict = {
@@ -128,16 +186,22 @@ def _parse_front_matter(fn, fname: str) -> dict[str, list[str]] | None:
             meta.setdefault(key, []).append(value)
 
 
-def get_meta(fname: str) -> dict | None:
-    """Gets meta information of the post"""
+def _read_article(fname: str) -> tuple[dict[str, list[str]], str] | None:
+    """Read the article's metadata and body."""
     try:
         with open(fname, encoding="utf-8") as fn:
-            return _parse_front_matter(fn, fname)
+            meta = _parse_front_matter(fn, fname)
+            if meta is None:
+                return None
+            return meta, fn.read()
     except FileNotFoundError:
         print(f"Error: Archivo no encontrado: {fname}", file=sys.stderr)
         return None
     except PermissionError:
         print(f"Error: Permiso denegado para leer: {fname}", file=sys.stderr)
+        return None
+    except UnicodeDecodeError as e:
+        print(f"Error de codificación al leer {fname}: {e}", file=sys.stderr)
         return None
     except OSError as e:
         print(f"Error de E/S al leer {fname}: {e}", file=sys.stderr)
@@ -146,11 +210,12 @@ def get_meta(fname: str) -> dict | None:
 
 def process(filename: str) -> int:
     """Gets article's meta and publish the link in mastodon"""
-    meta = get_meta(filename)
-    if meta is None:
+    article = _read_article(filename)
+    if article is None:
         return -1
+    meta, body = article
 
-    return 0 if publish(meta) else -1
+    return 0 if publish(meta, body) else -1
 
 
 def main() -> int:
