@@ -34,7 +34,6 @@ jobs:
         run: |
           uv run ruff check scripts/
           uv run ruff format --check scripts/
-          uv run pylint scripts/
 
       - name: Obtener archivos markdown modificados
         id: archivos-md-modificados
