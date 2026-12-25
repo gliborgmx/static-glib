@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Oficina de correos nocturna</title>
+  <desc id="desc">Una oficina de correos de noche, en blanco y negro. Bajo una lámpara colgante, un solo empleado revisa un paquete sobre una mesa. Detrás, tres estantes llenos de cajas idénticas; entre ellas, una sola caja lleva un sello apenas visible, iluminada por la lámpara. Por las ventanas se asoman la luna y las estrellas.</desc>
+  <defs>
+    <pattern id="cajas" width="62" height="66" patternUnits="userSpaceOnUse">
+      <rect x="4" y="4" width="54" height="58" rx="2" fill="#262626" stroke="#3f3f3f" stroke-width="1.5"/>
+      <line x1="4" y1="20" x2="58" y2="20" stroke="#3f3f3f" stroke-width="1.5"/>
+      <line x1="31" y1="20" x2="31" y2="62" stroke="#333" stroke-width="1"/>
+      <rect x="20" y="32" width="22" height="9" fill="none" stroke="#3a3a3a" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="luz" gradientUnits="userSpaceOnUse" x1="800" y1="240" x2="800" y2="790">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="1600" height="900" fill="#141414"/>
+
+  <!-- Ventanas con luna y estrellas -->
+  <rect x="140" y="70" width="320" height="200" fill="#1d1d1d" stroke="#3a3a3a" stroke-width="6"/>
+  <line x1="300" y1="70" x2="300" y2="270" stroke="#3a3a3a" stroke-width="4"/>
+  <line x1="140" y1="170" x2="460" y2="170" stroke="#3a3a3a" stroke-width="4"/>
+  <circle cx="400" cy="140" r="42" fill="#d9d9d9"/>
+  <circle cx="384" cy="132" r="7" fill="#b8b8b8"/>
+  <circle cx="404" cy="152" r="4" fill="#b8b8b8"/>
+  <circle cx="210" cy="120" r="2.5" fill="#9a9a9a"/>
+  <circle cx="250" cy="200" r="2" fill="#9a9a9a"/>
+  <circle cx="430" cy="230" r="2.5" fill="#9a9a9a"/>
+  <rect x="1140" y="70" width="320" height="200" fill="#1d1d1d" stroke="#3a3a3a" stroke-width="6"/>
+  <line x1="1300" y1="70" x2="1300" y2="270" stroke="#3a3a3a" stroke-width="4"/>
+  <line x1="1140" y1="170" x2="1460" y2="170" stroke="#3a3a3a" stroke-width="4"/>
+  <circle cx="1210" cy="120" r="2.5" fill="#9a9a9a"/>
+  <circle cx="1270" cy="210" r="2" fill="#9a9a9a"/>
+  <circle cx="1400" cy="110" r="2" fill="#9a9a9a"/>
+  <circle cx="1430" cy="230" r="2.5" fill="#9a9a9a"/>
+
+  <!-- Piso -->
+  <rect y="740" width="1600" height="160" fill="#101010"/>
+  <line x1="0" y1="740" x2="1600" y2="740" stroke="#2a2a2a" stroke-width="2"/>
+
+  <!-- Estantes con cajas idénticas -->
+  <rect x="80" y="296" width="1440" height="132" fill="url(#cajas)"/>
+  <rect x="80" y="428" width="1440" height="8" fill="#0d0d0d" stroke="#222" stroke-width="1"/>
+  <rect x="80" y="436" width="1440" height="132" fill="url(#cajas)"/>
+  <rect x="80" y="568" width="1440" height="8" fill="#0d0d0d" stroke="#222" stroke-width="1"/>
+  <rect x="80" y="576" width="1440" height="132" fill="url(#cajas)"/>
+  <rect x="80" y="708" width="1440" height="8" fill="#0d0d0d" stroke="#222" stroke-width="1"/>
+
+  <!-- Cono de luz de la lámpara -->
+  <polygon points="800,240 540,790 1060,790" fill="url(#luz)"/>
+
+  <!-- La caja con el sello apenas visible -->
+  <circle cx="793" cy="535" r="70" fill="url(#glow)"/>
+  <rect x="766" y="506" width="54" height="58" rx="2" fill="#2e2e2e" stroke="#e8e8e8" stroke-width="2"/>
+  <line x1="766" y1="524" x2="820" y2="524" stroke="#e8e8e8" stroke-width="2"/>
+  <line x1="793" y1="524" x2="793" y2="564" stroke="#b0b0b0" stroke-width="1"/>
+  <g transform="translate(797,537) rotate(-14)">
+    <rect x="-10" y="-8" width="20" height="16" fill="none" stroke="#ececec" stroke-width="1.5"/>
+    <line x1="-6" y1="-4" x2="6" y2="-4" stroke="#ececec" stroke-width="1"/>
+    <line x1="-3" y1="2" x2="5" y2="2" stroke="#ececec" stroke-width="1"/>
+  </g>
+
+  <!-- Mesa con paquete -->
+  <rect x="620" y="730" width="360" height="16" fill="#0c0c0c" stroke="#3a3a3a" stroke-width="2"/>
+  <rect x="640" y="746" width="12" height="44" fill="#0a0a0a"/>
+  <rect x="948" y="746" width="12" height="44" fill="#0a0a0a"/>
+  <rect x="880" y="688" width="72" height="42" rx="2" fill="#2a2a2a" stroke="#8f8f8f" stroke-width="1.5"/>
+  <line x1="880" y1="704" x2="952" y2="704" stroke="#8f8f8f" stroke-width="1.5"/>
+
+  <!-- Empleado revisando el paquete -->
+  <g fill="#b5b5b5">
+    <circle cx="800" cy="598" r="20"/>
+    <path d="M772 622 L828 622 L834 730 L766 730 Z"/>
+    <path d="M800 650 C 834 662, 850 678, 858 700 L 876 692 C 866 668, 846 648, 800 634 Z"/>
+    <rect x="846" y="692" width="14" height="12" rx="3"/>
+  </g>
+
+  <!-- Lámpara -->
+  <line x1="800" y1="0" x2="800" y2="180" stroke="#8a8a8a" stroke-width="4"/>
+  <path d="M738 180 H862 L832 222 H768 Z" fill="#2f2f2f" stroke="#6a6a6a" stroke-width="2"/>
+  <circle cx="800" cy="240" r="26" fill="url(#glow)"/>
+  <circle cx="800" cy="236" r="10" fill="#f2f2f2"/>
+</svg>
