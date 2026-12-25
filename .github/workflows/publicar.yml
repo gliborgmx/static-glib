@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Extraer repositorio
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Configurar entorno
         uses: ./.github/actions/setup
@@ -77,7 +77,7 @@ jobs:
 
     steps:
       - name: Extraer repositorio
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
