@@ -125,7 +125,7 @@ def filtrar_palabras_usadas(palabras: list[str], palabras_md: set[str]) -> list[
     Returns:
         Lista de palabras que sí aparecen en los markdown (se conservan).
     """
-    import subprocess  # pylint: disable=import-outside-toplevel
+    import subprocess
 
     resultado: list[str] = []
     for palabra in palabras:

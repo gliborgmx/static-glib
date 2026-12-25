@@ -99,7 +99,7 @@ Antes de proponer cambios, verifica el contenido:
 Los hooks de pre-commit ya están configurados para ejecutarse en cada commit e
 incluyen la corrección de espacios y finales de línea, la validación de
 ortografía, la validación de Markdown y el formateo y verificación del código
-Python (ruff y pylint).
+Python (ruff).
 
 Las palabras no encontradas por el corrector ortográfico se añaden al final de
 `es-local.dic`; el archivo se ordena y actualiza automáticamente con:
